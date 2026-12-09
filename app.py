@@ -77,7 +77,13 @@ if f:
                 if not response.text: raise ValueError('Empty response')
                 st.session_state['draft']=response.text
                 st.session_state['source']=(original,jd,tuple(terms))
-            except Exception as e: st.error('AI request failed. Check model availability, API key, quota and hosting logs. Error type: '+type(e).__name__)
+            except Exception as e:
+                code = str(getattr(e, 'code', 'unknown'))
+                if code not in ('400', '401', '403', '404', '429', '500', '503'):
+                    code = 'unknown'
+                hints = {'400': 'Invalid request or API key; check Google AI Studio.', '401': 'Authentication failed.', '403': 'API permission or project access denied.', '404': 'Model unavailable or unsupported.', '429': 'Quota or rate limit exceeded.', '500': 'Google server error.', '503': 'Google service temporarily unavailable.'}
+                st.error('Gemini API error: HTTP ' + code + '. ' + hints.get(code, 'Check API configuration and connectivity.'))
+                st.caption('Diagnostic update v3.0.1 — raw error details hidden for privacy.')
     if st.session_state.get('source')==(original,jd,tuple(terms)) and 'draft' in st.session_state:
         draft=st.text_area('4. Review and edit optimized resume (restore contact details locally)',st.session_state['draft'],height=400)
         after,newhits=score(draft,terms)
