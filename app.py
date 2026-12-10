@@ -83,7 +83,12 @@ if f:
                     code = 'unknown'
                 hints = {'400': 'Invalid request or API key; check Google AI Studio.', '401': 'Authentication failed.', '403': 'API permission or project access denied.', '404': 'Model unavailable or unsupported.', '429': 'Quota or rate limit exceeded.', '500': 'Google server error.', '503': 'Google service temporarily unavailable.'}
                 st.error('Gemini API error: HTTP ' + code + '. ' + hints.get(code, 'Check API configuration and connectivity.'))
-                st.caption('Diagnostic update v3.0.1 — raw error details hidden for privacy.')
+                details = getattr(e, 'details', None)
+                allowed = {'API_KEY_INVALID', 'API_KEY_EXPIRED', 'API_KEY_SERVICE_BLOCKED', 'API_KEY_HTTP_REFERRER_BLOCKED', 'API_KEY_IP_ADDRESS_BLOCKED', 'API_KEY_ANDROID_APP_BLOCKED', 'API_KEY_IOS_APP_BLOCKED', 'SERVICE_DISABLED', 'BILLING_DISABLED', 'CONSUMER_INVALID', 'LOCATION_POLICY_VIOLATED', 'RATE_LIMIT_EXCEEDED'}
+                reasons = sorted(r for r in allowed if r in str(details))
+                if reasons:
+                    st.write('Google error reason: ' + ', '.join(reasons))
+                st.caption('Diagnostic update v3.0.2 — only allowlisted error reasons shown.')
     if st.session_state.get('source')==(original,jd,tuple(terms)) and 'draft' in st.session_state:
         draft=st.text_area('4. Review and edit optimized resume (restore contact details locally)',st.session_state['draft'],height=400)
         after,newhits=score(draft,terms)
